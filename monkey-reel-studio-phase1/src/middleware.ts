@@ -2,12 +2,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-type CookieToSet = {
-  name: string;
-  value: string;
-  options?: Parameters<NextResponse["cookies"]["set"]>[2];
-};
-
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -18,10 +12,15 @@ export async function middleware(request: NextRequest) {
 
   const supabase = createServerClient(url, key, {
     cookies: {
-      getAll() {
-        return request.cookies.getAll();
-      },
-      setAll(cookiesToSet: CookieToSet[]) {
+      getAll: () => request.cookies.getAll(),
+
+      setAll: (
+        cookiesToSet: {
+          name: string;
+          value: string;
+          options?: any;
+        }[]
+      ) => {
         cookiesToSet.forEach(({ name, value }) => {
           request.cookies.set(name, value);
         });
@@ -36,11 +35,9 @@ export async function middleware(request: NextRequest) {
   });
 
   await supabase.auth.getUser();
-
   return response;
 }
 
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };
-
