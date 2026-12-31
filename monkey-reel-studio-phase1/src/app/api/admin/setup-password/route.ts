@@ -47,7 +47,9 @@ export async function POST(req: NextRequest) {
     const { error } = await admin.auth.admin.updateUserById(user.id, { password });
     if (error) throw error;
     return NextResponse.json({ success: true });
-  } catch {
-    return NextResponse.json({ error: "Password setup failed. Please try again." }, { status: 500 });
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : "Unknown server error";
+    console.error("Admin password setup error:", detail);
+    return NextResponse.json({ error: "Server error: " + detail }, { status: 500 });
   }
 }
