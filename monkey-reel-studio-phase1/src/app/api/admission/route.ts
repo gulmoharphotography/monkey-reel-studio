@@ -24,7 +24,10 @@ export async function POST(request: Request) {
       );
     }
 
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (
+      email &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ) {
       return NextResponse.json(
         { error: "Please enter a valid email." },
         { status: 400 }
@@ -33,23 +36,16 @@ export async function POST(request: Request) {
 
     const supabase = await createClient();
 
-    const { data, error } = await supabase
+    const { error } = await supabase
       .from("admission_enquiries")
       .insert({
         full_name: name,
-        phone,
+        phone: phone,
         email: email || null,
-      })
-      .select("id")
-      .single();
+      });
 
     if (error) {
-      console.error("ADMISSION DATABASE ERROR:", {
-        code: error.code,
-        message: error.message,
-        details: error.details,
-        hint: error.hint,
-      });
+      console.error("ADMISSION DATABASE ERROR:", error);
 
       return NextResponse.json(
         { error: "Unable to save admission enquiry." },
@@ -58,7 +54,7 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json(
-      { ok: true, id: data.id },
+      { ok: true, message: "Admission enquiry submitted successfully!" },
       { status: 201 }
     );
 
