@@ -2,15 +2,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-const ADMIN_PHONES = new Set(["8980048194", "9825988655"]);
+const ADMIN_EMAILS = new Set(["gulmoharphotography@gmail.com", "ronakjayani302@gmail.com"]);
 
 export default async function AdminPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-
-  const signedInPhone = String(user.phone ?? "").replace(/\\D/g, "").slice(-10);
-  if (!ADMIN_PHONES.has(signedInPhone)) redirect("/dashboard");
+  const email = String(user.email ?? "").trim().toLowerCase();
+  if (!ADMIN_EMAILS.has(email)) redirect("/dashboard");
 
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
   if (profile?.role !== "admin") redirect("/dashboard");
@@ -23,7 +22,7 @@ export default async function AdminPage() {
   return <main className="container py-10">
     <Link href="/dashboard" className="text-sm font-bold text-forest">← Dashboard</Link>
     <h1 className="mt-6 text-4xl font-black">Admin Dashboard</h1>
-    <p className="mt-2 text-sm text-gray-600">Authorized admin: +91 {signedInPhone}</p>
+    <p className="mt-2 text-sm text-gray-600">Signed in as {email}</p>
     <div className="card mt-7"><p className="text-sm text-gray-500">Admission submissions</p><p className="mt-2 text-4xl font-black">{count ?? 0}</p></div>
     <h2 className="mt-8 text-2xl font-black">Payment references for manual verification</h2>
     <p className="mt-2 text-sm text-gray-600">Verify each UTR against your bank/UPI statement. A submitted reference is not proof of payment.</p>
