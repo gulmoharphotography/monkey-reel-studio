@@ -102,7 +102,7 @@ export function PhoneLogin() {
       <label className="block text-sm font-semibold">Owner / Manager Gmail
         <input required type="email" value={email} onChange={e => setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-gray-200 p-3" placeholder="Enter authorized Gmail" />
       </label>
-      <label className="block text-sm font-semibold">Admin Setup Code
+      <label className="block text-sm font-semibold">Admin Setup Code (Owner / Manager)
         <input required type="password" value={otp} onChange={e => setOtp(e.target.value)} className="mt-2 w-full rounded-xl border border-gray-200 p-3" placeholder="Enter setup code" autoComplete="off" />
       </label>
       <label className="block text-sm font-semibold">Create new password
