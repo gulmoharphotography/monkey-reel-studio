@@ -35,34 +35,18 @@ export function PhoneLogin() {
     } finally { setBusy(false); }
   }
 
-  async function sendSetupOtp(e: React.FormEvent) {
-    e.preventDefault();
-    const targetEmail = email.trim().toLowerCase();
-    if (!ADMIN_EMAILS.has(targetEmail)) {
-      setMessage("Enter an approved Owner or Manager Gmail address.");
-      return;
-    }
-    setBusy(true); setMessage("");
-    try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.signInWithOtp({ email: targetEmail, options: { shouldCreateUser: false } });
-      if (error) throw error;
-      setSent(true);
-      setMessage("Verification code sent to the admin email address.");
-    } catch (err) {
-      setMessage(err instanceof Error ? err.message : "Could not send verification code.");
-    } finally { setBusy(false); }
-  }
-
   async function savePassword(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setMessage("");
     try {
-      const supabase = createClient();
-      const { error: verifyError } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: otp.trim(), type: "email" });
-      if (verifyError) throw verifyError;
-      const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
-      if (updateError) throw updateError;
-      window.location.href = "/admin";
+      const response = await fetch("/api/admin/setup-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim().toLowerCase(), setupCode: otp.trim(), password: newPassword }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Password setup failed.");
+      setMessage("Password saved. Please sign in with your new password.");
+      setMode("admin"); setPassword(""); setNewPassword(""); setOtp(""); setSent(false);
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "Password setup failed.");
     } finally { setBusy(false); }
@@ -114,22 +98,18 @@ export function PhoneLogin() {
       <button className="btn w-full" disabled={busy}>{busy ? "Signing in..." : "Admin Login"}</button>
     </form>}
 
-    {mode === "setup" && (!sent ? <form onSubmit={sendSetupOtp} className="space-y-4">
+    {mode === "setup" && <form onSubmit={savePassword} className="space-y-4">
       <label className="block text-sm font-semibold">Owner / Manager Gmail
         <input required type="email" value={email} onChange={e => setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-gray-200 p-3" placeholder="Enter authorized Gmail" />
       </label>
-      <button className="btn w-full" disabled={busy}>{busy ? "Sending..." : "Send verification code"}</button>
-    </form> : <form onSubmit={savePassword} className="space-y-4">
-      <p className="text-sm text-gray-600">Code sent to {email}</p>
-      <label className="block text-sm font-semibold">6-digit verification code
-        <input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, ""))} className="mt-2 w-full rounded-xl border border-gray-200 p-3" />
+      <label className="block text-sm font-semibold">Admin Setup Code
+        <input required type="password" value={otp} onChange={e => setOtp(e.target.value)} className="mt-2 w-full rounded-xl border border-gray-200 p-3" placeholder="Enter setup code" autoComplete="off" />
       </label>
       <label className="block text-sm font-semibold">Create new password
-        <input required minLength={8} type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-gray-200 p-3" placeholder="At least 8 characters" autoComplete="new-password" />
+        <input required minLength={12} type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-gray-200 p-3" placeholder="At least 12 characters" autoComplete="new-password" />
       </label>
-      <button className="btn w-full" disabled={busy}>{busy ? "Saving..." : "Verify & Set Password"}</button>
-    </form>)}
-
+      <button className="btn w-full" disabled={busy}>{busy ? "Saving..." : "Set Admin Password"}</button>
+    </form>}
     {mode === "student" && (!sent ? <form onSubmit={studentLogin} className="space-y-4">
       <label className="block text-sm font-semibold">Student email
         <input required type="email" value={email} onChange={e => setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-gray-200 p-3" placeholder="name@example.com" />
