@@ -25,7 +25,7 @@ export function PhoneLogin() {
       const admin = ADMIN_EMAILS.includes(normalized);
       const { error } = await supabase.auth.signInWithOtp({
         email: normalized,
-        options: { shouldCreateUser: !admin, emailRedirectTo: undefined },
+        options: { shouldCreateUser: true },
       });
       if (error) throw error;
       setIsAdminEmail(admin);
