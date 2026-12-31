@@ -19,17 +19,14 @@ export async function POST(request: Request) {
 
     if (!/^\d{10,15}$/.test(phone)) {
       return NextResponse.json(
-        { error: "Please enter a valid mobile number." },
+        { error: "Invalid mobile number." },
         { status: 400 }
       );
     }
 
-    if (
-      email &&
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-    ) {
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json(
-        { error: "Please enter a valid email." },
+        { error: "Invalid email." },
         { status: 400 }
       );
     }
@@ -45,16 +42,22 @@ export async function POST(request: Request) {
       });
 
     if (error) {
-      console.error("ADMISSION DATABASE ERROR:", error);
+      console.error("SUPABASE INSERT ERROR:", error);
 
       return NextResponse.json(
-        { error: "Unable to save admission enquiry." },
+        {
+          success: false,
+          error: error.message,
+          code: error.code,
+          details: error.details,
+          hint: error.hint,
+        },
         { status: 500 }
       );
     }
 
     return NextResponse.json(
-      { ok: true, message: "Admission enquiry submitted successfully!" },
+      { success: true, message: "Admission enquiry saved!" },
       { status: 201 }
     );
 
@@ -62,7 +65,12 @@ export async function POST(request: Request) {
     console.error("ADMISSION API ERROR:", error);
 
     return NextResponse.json(
-      { error: "Admission service error." },
+      {
+        success: false,
+        error: error instanceof Error
+          ? error.message
+          : "Unknown server error",
+      },
       { status: 500 }
     );
   }
